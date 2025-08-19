@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FinanceBuddy - Your Personal Finance Assistant</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary: #4361ee;
+            --secondary: #3a0ca3;
+            --success: #4cc9f0;
+            --warning: #f72585;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --gray: #6c757d;
+            --light-gray: #e9ecef;
+            --border-radius: 12px;
+            --box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f5f7fb;
+            color: var(--dark);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 20px;
+            border-radius: var(--border-radius);
+            margin-bottom: 25px;
+            box-shadow: var(--box-shadow);
+        }
+
+        .app-title {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .app-title h1 {
+            font-size: 28px;
+            font-weight: 700;
+        }
+
+        .app-title i {
+            font-size: 32px;
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        @media (max-width: 768px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 20px;
+            box-shadow: var(--box-shadow);
+            transition: var(--transition);
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--light-gray);
+        }
+
+        .card-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .card-content {
+            margin-top: 15px;
+        }
+
+        .budget-summary {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            text-align: center;
+        }
+
+        @media (max-width: 480px) {
+            .budget-summary {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .budget-category {
+            padding: 15px;
+            border-radius: var(--border-radius);
+            color: white;
+            font-weight: 600;
+        }
+
+        .budget-category.needs {
+            background: linear-gradient(135deg, #4361ee, #3a0ca3);
+        }
+
+        .budget-category.wants {
+            background: linear-gradient(135deg, #4cc9f0, #4895ef);
+        }
+
+        .budget-category.savings {
+            background: linear-gradient(135deg, #f72585, #b5179e);
+        }
+
+        .progress-bar {
+            height: 8px;
+            background-color: var(--light-gray);
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+
+        .progress {
+            height: 100%;
+            border-radius: 10px;
+        }
+
+        .needs .progress {
+            background-color: #3a0ca3;
+        }
+
+        .wants .progress {
+            background-color: #4895ef;
+        }
+
+        .savings .progress {
+            background-color: #b5179e;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: var(--transition);
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--secondary);
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+
+        .input-group input, .input-group select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--light-gray);
+            border-radius: var(--border-radius);
+            font-size: 16px;
+        }
+
+        .chat-container {
+            display: flex;
+            flex-direction: column;
+            height: 400px;
+            background: white;
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            box-shadow: var(--box-shadow);
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .message {
+            max-width: 80%;
+            padding: 12px 16px;
+            border-radius: 18px;
+        }
+
+        .message.user {
+            align-self: flex-end;
+            background: var(--primary);
+            color: white;
+            border-bottom-right-radius: 5px;
+        }
+
+        .message.bot {
+            align-self: flex-start;
+            background: var(--light-gray);
+            color: var(--dark);
+            border-bottom-left-radius: 5px;
+        }
+
+        .chat-input {
+            display: flex;
+            padding: 15px;
+            border-top: 1px solid var(--light-gray);
+            background: white;
+        }
+
+        .chat-input input {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid var(--light-gray);
+            border-radius: 30px;
+            margin-right: 10px;
+        }
+
+        .chat-input button {
+            background: var(--primary);
+            color: white;
+            border: none;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .tab {
+            padding: 12px 24px;
+            background: white;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            font-weight: 600;
+            transition: var(--transition);
+            box-shadow: var(--box-shadow);
+        }
+
+        .tab.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .transaction-list {
+            list-style: none;
+        }
+
+        .transaction-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 15px;
+            border-bottom: 1px solid var(--light-gray);
+        }
+
+        .transaction-item:last-child {
+            border-bottom: none;
+        }
+
+        .transaction-category {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .transaction-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--light-gray);
+            color: var(--primary);
+        }
+
+        .transaction-amount.income {
+            color: #28a745;
+            font-weight: 600;
+        }
+
+        .transaction-amount.expense {
+            color: #dc3545;
+            font-weight: 600;
+        }
+
+        .emergency-fund {
+            text-align: center;
+            padding: 20px;
+        }
+
+        .fund-progress {
+            position: relative;
+            width: 200px;
+            height: 200px;
+            margin: 0 auto 20px;
+        }
+
+        .fund-amount {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .risk-selector {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .risk-option {
+            flex: 1;
+            text-align: center;
+            padding: 15px;
+            border: 2px solid var(--light-gray);
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .risk-option.selected {
+            border-color: var(--primary);
+            background: rgba(67, 97, 238, 0.1);
+        }
+
+        .risk-option.low {
+            color: #28a745;
+        }
+
+        .risk-option.medium {
+            color: #ffc107;
+        }
+
+        .risk-option.high {
+            color: #dc3545;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            padding: 20px;
+            color: var(--gray);
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="app-title">
+                <i class="fas fa-wallet"></i>
+                <h1>FinanceBuddy</h1>
+            </div>
+            <p>Your personal financial assistant for better money management</p>
+        </header>
+
+        <div class="tabs">
+            <div class="tab active" data-tab="dashboard">Dashboard</div>
+            <div class="tab" data-tab="transactions">Transactions</div>
+            <div class="tab" data-tab="budget">Budget</div>
+            <div class="tab" data-tab="emergency">Emergency Fund</div>
+            <div class="tab" data-tab="investments">Investments</div>
+            <div class="tab" data-tab="chat">Finance Buddy</div>
+        </div>
+
+        <!-- Dashboard Tab -->
+        <div class="tab-content active" id="dashboard">
+            <div class="dashboard">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Monthly Budget</h2>
+                        <i class="fas fa-coins"></i>
+                    </div>
+                    <div class="card-content">
+                        <div class="budget-summary">
+                            <div class="budget-category needs">
+                                <h3>Needs</h3>
+                                <p>$1,500 / $2,000</p>
+                                <div class="progress-bar">
+                                    <div class="progress" style="width: 75%"></div>
+                                </div>
+                                <p>50% of income</p>
+                            </div>
+                            <div class="budget-category wants">
+                                <h3>Wants</h3>
+                                <p>$600 / $1,200</p>
+                                <div class="progress-bar">
+                                    <div class="progress" style="width: 50%"></div>
+                                </div>
+                                <p>30% of income</p>
+                            </div>
+                            <div class="budget-category savings">
+                                <h3>Savings</h3>
+                                <p>$400 / $800</p>
+                                <div class="progress-bar">
+                                    <div class="progress" style="width: 50%"></div>
+                                </div>
+                                <p>20% of income</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Spending Analysis</h2>
+                        <i class="fas fa-chart-pie"></i>
+                    </div>
+                    <div class="card-content">
+                        <canvas id="spendingChart" height="200"></canvas>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Income vs Expenses</h2>
+                        <i class="fas fa-chart-bar"></i>
+                    </div>
+                    <div class="card-content">
+                        <canvas id="incomeExpenseChart" height="200"></canvas>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Emergency Fund Progress</h2>
+                        <i class="fas fa-piggy-bank"></i>
+                    </div>
+                    <div class="card-content">
+                        <div class="emergency-fund">
+                            <div class="fund-progress">
+                                <canvas id="emergencyFundChart" width="200" height="200"></canvas>
+                                <div class="fund-amount">60%</div>
+                            </div>
+                            <p>You've saved $3,000 of your $5,000 goal</p>
+                            <p>Keep going! You're on track to reach your goal in 4 months.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Transactions Tab -->
+        <div class="tab-content" id="transactions">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Recent Transactions</h2>
+                    <button class="btn btn-primary">Add Transaction</button>
+                </div>
+                <div class="card-content">
+                    <ul class="transaction-list">
+                        <li class="transaction-item">
+                            <div class="transaction-category">
+                                <div class="transaction-icon">
+                                    <i class="fas fa-shopping-cart"></i>
+                                </div>
+                                <div>
+                                    <h3>Groceries</h3>
+                                    <p>May 15, 2023</p>
+                                </div>
+                            </div>
+                            <div class="transaction-amount expense">-$85.50</div>
+                        </li>
+                        <li class="transaction-item">
+                            <div class="transaction-category">
+                                <div class="transaction-icon">
+                                    <i class="fas fa-home"></i>
+                                </div>
+                                <div>
+                                    <h3>Rent</h3>
+                                    <p>May 10, 2023</p>
+                                </div>
+                            </div>
+                            <div class="transaction-amount expense">-$1,200.00</div>
+                        </li>
+                        <li class="transaction-item">
+                            <div class="transaction-category">
+                                <div class="transaction-icon">
+                                    <i class="fas fa-money-check"></i>
+                                </div>
+                                <div>
+                                    <h3>Salary</h3>
+                                    <p>May 5, 2023</p>
+                                </div>
+                            </div>
+                            <div class="transaction-amount income">+$4,000.00</div>
+                        </li>
+                        <li class="transaction-item">
+                            <div class="transaction-category">
+                                <div class="transaction-icon">
+                                    <i class="fas fa-utensils"></i>
+                                </div>
+                                <div>
+                                    <h3>Dining Out</h3>
+                                    <p>May 3, 2023</p>
+                                </div>
+                            </div>
+                            <div class="transaction-amount expense">-$45.75</div>
+                        </li>
+                        <li class="transaction-item">
+                            <div class="transaction-category">
+                                <div class="transaction-icon">
+                                    <i class="fas fa-gas-pump"></i>
+                                </div>
+                                <div>
+                                    <h3>Fuel</h3>
+                                    <p>May 1, 2023</p>
+                                </div>
+                            </div>
+                            <div class="transaction-amount expense">-$60.00</div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Budget Tab -->
+        <div class="tab-content" id="budget">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Budget Setup</h2>
+                    <i class="fas fa-sliders-h"></i>
+                </div>
+                <div class="card-content">
+                    <div class="input-group">
+                        <label for="monthly-income">Monthly Income</label>
+                        <input type="number" id="monthly-income" value="4000">
+                    </div>
+                    <div class="budget-summary">
+                        <div class="budget-category needs">
+                            <h3>Needs</h3>
+                            <p>$2,000</p>
+                            <p>50% of income</p>
+                        </div>
+                        <div class="budget-category wants">
+                            <h3>Wants</h3>
+                            <p>$1,200</p>
+                            <p>30% of income</p>
+                        </div>
+                        <div class="budget-category savings">
+                            <h3>Savings</h3>
+                            <p>$800</p>
+                            <p>20% of income</p>
+                        </div>
+                    </div>
+                    <button class="btn btn-primary" style="width: 100%; margin-top: 20px;">Update Budget</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Emergency Fund Tab -->
+        <div class="tab-content" id="emergency">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Emergency Fund Tracker</h2>
+                    <i class="fas fa-shield-alt"></i>
+                </div>
+                <div class="card-content">
+                    <div class="emergency-fund">
+                        <div class="fund-progress">
+                            <canvas id="emergencyDetailChart" width="200" height="200"></canvas>
+                            <div class="fund-amount">$3,000</div>
+                        </div>
+                        <p>Your target: $5,000 (6 months of expenses)</p>
+                        <div class="input-group">
+                            <label for="emergency-contribution">Add to Emergency Fund</label>
+                            <input type="number" id="emergency-contribution" placeholder="Enter amount">
+                        </div>
+                        <button class="btn btn-primary" style="width: 100%;">Add Funds</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Investments Tab -->
+        <div class="tab-content" id="investments">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Investment Recommendations</h2>
+                    <i class="fas fa-chart-line"></i>
+                </div>
+                <div class="card-content">
+                    <div class="input-group">
+                        <label for="risk-tolerance">Your Risk Tolerance</label>
+                        <select id="risk-tolerance">
+                            <option value="low">Low (Conservative)</option>
+                            <option value="medium" selected>Medium (Balanced)</option>
+                            <option value="high">High (Aggressive)</option>
+                        </select>
+                    </div>
+                    <div class="risk-selector">
+                        <div class="risk-option low">
+                            <i class="fas fa-shield-alt fa-2x"></i>
+                            <h3>Low Risk</h3>
+                            <p>Fixed deposits, Government bonds</p>
+                        </div>
+                        <div class="risk-option medium selected">
+                            <i class="fas fa-balance-scale fa-2x"></i>
+                            <h3>Medium Risk</h3>
+                            <p>Mutual funds, Index funds</p>
+                        </div>
+                        <div class="risk-option high">
+                            <i class="fas fa-rocket fa-2x"></i>
+                            <h3>High Risk</h3>
+                            <p>Stocks, Equity funds</p>
+                        </div>
+                    </div>
+                    <div class="card" style="margin-top: 20px; background: #f0f7ff;">
+                        <div class="card-header">
+                            <h2 class="card-title">Recommended for You</h2>
+                        </div>
+                        <div class="card-content">
+                            <p>Based on your medium risk tolerance, we recommend:</p>
+                            <ul style="padding-left: 20px; margin-top: 10px;">
+                                <li>60% in Index Funds (S&P 500)</li>
+                                <li>30% in Bond Funds</li>
+                                <li>10% in High-Growth Stocks</li>
+                            </ul>
+                            <button class="btn btn-primary" style="width: 100%; margin-top: 15px;">View Detailed Portfolio</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Finance Buddy Tab -->
+        <div class="tab-content" id="chat">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Finance Buddy</h2>
+                    <i class="fas fa-robot"></i>
+                </div>
+                <div class="card-content">
+                    <div class="chat-container">
+                        <div class="chat-messages">
+                            <div class="message bot">
+                                Hi there! I'm your Finance Buddy. How can I help you with your finances today?
+                            </div>
+                            <div class="message user">
+                                How should I allocate my $4,000 monthly income?
+                            </div>
+                            <div class="message bot">
+                                Based on the 50/30/20 rule, you should allocate $2,000 for needs, $1,200 for wants, and $800 for savings and investments.
+                            </div>
+                            <div class="message user">
+                                What's the best way to track my expenses?
+                            </div>
+                            <div class="message bot">
+                                I recommend categorizing all expenses and reviewing them weekly. Our app can help you set up categories and track spending automatically!
+                            </div>
+                        </div>
+                        <div class="chat-input">
+                            <input type="text" placeholder="Ask me anything about finances...">
+                            <button><i class="fas fa-paper-plane"></i></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>FinanceBuddy &copy; 2023. All rights reserved.</p>
+            <p>This app is for educational purposes only. Consult a financial advisor for personalized advice.</p>
+        </footer>
+    </div>
+
+    <script>
+        // Tab functionality
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                // Remove active class from all tabs and content
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                
+                // Add active class to clicked tab and corresponding content
+                tab.classList.add('active');
+                document.getElementById(tab.dataset.tab).classList.add('active');
+            });
+        });
+
+        // Charts
+        document.addEventListener('DOMContentLoaded', function() {
+            // Spending Chart
+            const spendingCtx = document.getElementById('spendingChart').getContext('2d');
+            new Chart(spendingCtx, {
+                type: 'pie',
+                data: {
+                    labels: ['Housing', 'Food', 'Transport', 'Utilities', 'Entertainment'],
+                    datasets: [{
+                        data: [40, 20, 15, 10, 15],
+                        backgroundColor: ['#4361ee', '#4cc9f0', '#f72585', '#3a0ca3', '#4895ef']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+
+            // Income vs Expense Chart
+            const incomeExpenseCtx = document.getElementById('incomeExpenseChart').getContext('2d');
+            new Chart(incomeExpenseCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May'],
+                    datasets: [
+                        {
+                            label: 'Income',
+                            data: [3800, 4000, 4200, 4000, 4000],
+                            backgroundColor: '#4cc9f0'
+                        },
+                        {
+                            label: 'Expenses',
+                            data: [3200, 3400, 3600, 3500, 3300],
+                            backgroundColor: '#f72585'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+
+            // Emergency Fund Chart
+            const emergencyCtx = document.getElementById('emergencyFundChart').getContext('2d');
+            new Chart(emergencyCtx, {
+                type: 'doughnut',
+                data: {
+                    datasets: [{
+                        data: [60, 40],
+                        backgroundColor: ['#4361ee', '#e9ecef']
+                    }]
+                },
+                options: {
+                    cutout: '70%',
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            enabled: false
+                        }
+                    }
+                }
+            });
+
+            // Emergency Detail Chart
+            const emergencyDetailCtx = document.getElementById('emergencyDetailChart').getContext('2d');
+            new Chart(emergencyDetailCtx, {
+                type: 'doughnut',
+                data: {
+                    datasets: [{
+                        data: [60, 40],
+                        backgroundColor: ['#4361ee', '#e9ecef']
+                    }]
+                },
+                options: {
+                    cutout: '70%',
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            enabled: false
+                        }
+                    }
+                }
+            });
+
+            // Risk selector
+            document.querySelectorAll('.risk-option').forEach(option => {
+                option.addEventListener('click', () => {
+                    document.querySelectorAll('.risk-option').forEach(o => o.classList.remove('selected'));
+                    option.classList.add('selected');
+                });
+            });
+
+            // Chat functionality
+            const chatInput = document.querySelector('.chat-input input');
+            const chatButton = document.querySelector('.chat-input button');
+            const chatMessages = document.querySelector('.chat-messages');
+
+            function addMessage(text, isUser) {
+                const messageDiv = document.createElement('div');
+                messageDiv.classList.add('message');
+                messageDiv.classList.add(isUser ? 'user' : 'bot');
+                messageDiv.textContent = text;
+                chatMessages.appendChild(messageDiv);
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }
+
+            chatButton.addEventListener('click', () => {
+                if (chatInput.value.trim() !== '') {
+                    addMessage(chatInput.value, true);
+                    
+                    // Simulate bot response after a short delay
+                    setTimeout(() => {
+                        const responses = [
+                            "I understand your question about finances. Let me check your profile to give you personalized advice.",
+                            "Based on your spending patterns, I recommend reviewing your entertainment budget which seems higher than average.",
+                            "Your emergency fund is progressing well! At this rate, you'll reach your goal in 4 months.",
+                            "Have you considered automating your savings? It's a great way to ensure consistency.",
+                            "Based on the 50/30/20 rule, you're doing well with needs but could allocate more to savings."
+                        ];
+                        addMessage(responses[Math.floor(Math.random() * responses.length)], false);
+                    }, 1000);
+                    
+                    chatInput.value = '';
+                }
+            });
+
+            chatInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    chatButton.click();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
